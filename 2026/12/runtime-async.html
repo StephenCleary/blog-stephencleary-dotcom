@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Runtime Async</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="About the runtime async in C# 11 and newer." />
+    <link rel="canonical" href="https://blog.stephencleary.com/2026/12/runtime-async.html" />
+    
+    <link rel="alternate" type="application/rss+xml" title="Stephen Cleary (the blog)" href="http://feeds.feedburner.com/NitoPrograms" />
+    
+    <link type="text/css" rel="stylesheet" href="//netdna.bootstrapcdn.com/bootswatch/3.2.0/spacelab/bootstrap.min.css" />
+    <link type="text/css" rel="stylesheet" href="//netdna.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css" />
+    <style type="text/css">/* Layout Styles */
+/* ----------------------------------------------------------*/
+
+body {
+    padding-top: 50px;
+}
+
+.affix {
+    top: 70px;
+    bottom: 0;
+    overflow-y: auto;
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.navbar-brand-container.active>a, .navbar-brand-container.active>a:hover, .navbar-brand-container.active>a:focus {
+    color: #3399f3;
+    background-color: transparent;
+}
+
+.sidebar {
+    margin-top: 20px;
+}
+
+.sidenavitem {
+    height: auto;
+}
+
+.sidebar img {
+    /* Responsive images */
+    display: inline-block;
+    height: auto;
+    max-width: 100%;
+}
+
+@media(max-width:767px) {
+    .affix {
+        position: static;
+    }
+}
+
+div .vertical-margins {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.page-header {
+    margin-top: 20px;
+}
+
+.center {
+    text-align: center;
+}
+
+.project-icon {
+    height: 128px;
+    width: 128px;
+}
+
+.list-group-item h2 {
+    margin-top: 10px;
+}
+
+/* Fixes for Google Custom Search in a Bootstrap page */
+/* ----------------------------------------------------------*/
+.google, .google *, .google *:before, .google *:after {
+    -webkit-box-sizing: content-box;
+    -moz-box-sizing: content-box;
+    box-sizing: content-box;
+}
+
+.google table {
+    border-collapse: separate;
+}
+
+.gsc-input-box {
+    height: auto !important;
+}
+
+/* Fixes for Amazon widget in Bootstrap page */
+.amzn_wdgt * {
+    -webkit-box-sizing: content-box;
+    -moz-box-sizing: content-box;
+    box-sizing: content-box;
+}
+
+/* Post styles */
+/* ----------------------------------------------------------*/
+
+code {
+    background-color: #F2F3F9;
+    color: inherit;
+}
+
+.post img {
+    /* Responsive images */
+    display: inline-block;
+    height: auto;
+    max-width: 100%;
+}
+
+.post .table {
+    table-layout: fixed;
+}
+
+.post .table code {
+    white-space: normal;
+}
+
+.post .yes {
+    color: #008000;
+}
+
+.post .no {
+    color: #FF0000;
+}
+
+/* Syntax highlighting styles */
+/* ----------------------------------------------------------*/
+
+.highlight  { background: #ffffff; }
+.highlight .c { color: #008000 } /* Comment */
+.highlight .k { color: #0000ff } /* Keyword */
+.highlight .cm { color: #008000 } /* Comment.Multiline */
+.highlight .cp { color: #0000ff } /* Comment.Preproc */
+.highlight .c1 { color: #008000 } /* Comment.Single */
+.highlight .cs { color: #008000 } /* Comment.Special */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .gh { font-weight: bold } /* Generic.Heading */
+.highlight .gp { font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { font-weight: bold } /* Generic.Subheading */
+.highlight .kc { color: #0000ff } /* Keyword.Constant */
+.highlight .kd { color: #0000ff } /* Keyword.Declaration */
+.highlight .kn { color: #0000ff } /* Keyword.Namespace */
+.highlight .kp { color: #0000ff } /* Keyword.Pseudo */
+.highlight .kr { color: #0000ff } /* Keyword.Reserved */
+.highlight .kt { color: #2b91af } /* Keyword.Type */
+.highlight .s { color: #a31515 } /* Literal.String */
+.highlight .nc { color: #2b91af } /* Name.Class */
+.highlight .ow { color: #0000ff } /* Operator.Word */
+.highlight .sb { color: #a31515 } /* Literal.String.Backtick */
+.highlight .sc { color: #a31515 } /* Literal.String.Char */
+.highlight .sd { color: #a31515 } /* Literal.String.Doc */
+.highlight .s2 { color: #a31515 } /* Literal.String.Double */
+.highlight .se { color: #a31515 } /* Literal.String.Escape */
+.highlight .sh { color: #a31515 } /* Literal.String.Heredoc */
+.highlight .si { color: #a31515 } /* Literal.String.Interpol */
+.highlight .sx { color: #a31515 } /* Literal.String.Other */
+.highlight .sr { color: #a31515 } /* Literal.String.Regex */
+.highlight .s1 { color: #a31515 } /* Literal.String.Single */
+.highlight .ss { color: #a31515 } /* Literal.String.Symbol */
+
+/* Comments */
+/* ----------------------------------------------------------*/
+
+.comment-container {
+    margin-top: 1em;
+}
+
+.comment-container > .comment-container {
+    margin-left: 2em;
+}
+
+.comment-container > .comment-container > .comment-container > .comment-container > .comment-container {
+    margin-left: 0;
+}
+
+/* Correct anchor links in comments (they are offset by the height of the fixed header) */
+.comment-anchor {
+    display: block;
+    position: relative;
+    top: -60px;
+    visibility: hidden;
+}
+
+img.comment-author-profile-image {
+    height: 80px;
+    width: 80px;
+    margin-right: 10px;
+}
+
+.comment-message {
+    overflow-x: auto;
+}
+
+.comment-form {
+    border: 1px solid black;
+    padding: 1em;
+}
+
+.comment-new {
+    margin-top: 1em;
+    margin-bottom: 1em;
+}
+
+.comment-new, .comment-reply {
+    margin-left: 1em;
+}
+
+.comment-hidden {
+    display: none;
+}
+
+.comment-form-buttonbar {
+    margin-top: 1em;
+}
+</style>
+    
+    <meta name="application-name" content="Stephen Cleary" />
+    <link rel="search" type="application/opensearchdescription+xml" href="https://stephencleary.com/opensearch.xml" title="Cleary Search">
+    <link rel="apple-touch-icon" sizes="57x57" href="https://stephencleary.com/icons/apple-touch-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="https://stephencleary.com/icons/apple-touch-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="https://stephencleary.com/icons/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="https://stephencleary.com/icons/apple-touch-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="https://stephencleary.com/icons/apple-touch-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="https://stephencleary.com/icons/apple-touch-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="https://stephencleary.com/icons/apple-touch-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="https://stephencleary.com/icons/apple-touch-icon-152x152.png">
+    <link rel="apple-touch-icon" href="https://stephencleary.com/icons/apple-touch-icon.png"/>
+    <link rel="apple-touch-icon-precomposed" href="https://stephencleary.com/icons/apple-touch-icon-precomposed.png"/>
+    <link rel="icon" type="image/png" href="https://stephencleary.com/icons/favicon-196x196.png" sizes="196x196">
+    <link rel="icon" type="image/png" href="https://stephencleary.com/icons/favicon-160x160.png" sizes="160x160">
+    <link rel="icon" type="image/png" href="https://stephencleary.com/icons/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/png" href="https://stephencleary.com/icons/favicon-16x16.png" sizes="16x16">
+    <link rel="icon" type="image/png" href="https://stephencleary.com/icons/favicon-32x32.png" sizes="32x32">
+    
+    <meta name="google-site-verification" content="L8q0fpGSwpNSD0OGFI07hyMujSpORrV4tAaNx_Js7oQ" />
+</head>
+<body>
+    <nav class="navbar navbar-default navbar-fixed-top" role="navigation">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+        </button>
+        <div class="navbar-brand-container"><a class="navbar-brand" href="https://stephencleary.com">Stephen Cleary</a></div>
+    </div>
+
+    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+        <ul class="nav navbar-nav">
+            <li  class="active"  ><a href="https://blog.stephencleary.com">Blog</a></li>
+            <li  ><a href="https://stephencleary.com/book/">Book</a></li>
+            <li  ><a href="https://stephencleary.com/projects/">Projects</a></li>
+            <li  ><a href="https://stephencleary.com/publications/">Publications</a></li>
+            <li  ><a href="https://stephencleary.com/contact/">Contact</a></li>
+            <li  ><a href="https://stephencleary.com/contract/">Hire Me</a></li>
+            <li><a href="http://feeds.feedburner.com/NitoPrograms"><i class="fa fa-rss-square fa-lg"></i></a></li>
+            <li  ><a href="https://stephencleary.com/search/"><i class="fa fa-search"></i></a></li>
+        </ul>
+    </div>
+</nav>
+
+    <div class="container-fluid">
+        <div class="col-sm-8 col-sm-offset-2 col-md-6 col-md-offset-3">
+            <div class="post">
+
+  <header>
+      <div class="page-header">
+          <h1>Runtime Async</h1>
+          <small><time datetime="2026-12-03">Dec 3, 2026</time> &bull; <a id="comment-counter" href="#comments">Comments</a></small>
+      </div>
+  </header>
+
+  <article>
+  <p>This post is part of the <a href="https://csadvent.christmas">2026 C# Advent calendar</a>: two C# posts a day, December 1–25.</p>
+
+<p>I’ve been asked several times to blog about the Runtime Async feature in C# that recently became generally available. Here you go!</p>
+
+<h2 id="using-async">Using Async</h2>
+
+<p>Most of my writing is about <em>using</em> <code>async</code>. That is, I describe how developers should think about asynchornous code, and how to write it, developing best practices and avoiding pitfalls along the way. My blog is notably short on the details of how <code>async</code> is <em>implemented</em>. In my talks I will usually hand-wave it away a bit, stating that the compiler splits the <code>async</code> method at its <code>await</code> points and generates a state machine so that the method can be resumed.</p>
+
+<p>I’ve never gone into the gritty details. If people express an interest, I usually refer them to <a href="https://codeblog.jonskeet.uk/2011/05/08/eduasync-part-1-introduction/">Jon Skeet’s excellent “eduasync” series</a> or encourage them to use <a href="https://github.com/icsharpcode/ilspy">ILSpy</a>, <a href="https://www.jetbrains.com/decompiler/">DotPeek</a>, or similar decompilers (with the language level set to a pre-<code>async</code> version) to see the results themselves.</p>
+
+<p>One reason I’ve done this is because I’m lazy. It was obvious right from the very beginning of <code>async</code> that the details of the compiler transformation are subject to change. Indeed, they have changed; every major release of the compiler since then has brought performance improvements (and particularly allocation improvements) to the state machine generation code. And I’m lazy: I would just rather not write blog posts that have to be brought up to date later. Even if I never brought them up to date, I would know that they are out of date and that would just bug me. From my earliest MSDN articles on the subject, to this blog, and my book; I’ve tried my best to avoid details that I thought were likely to require revisions. I did <em>not</em> want to write “Async C# for VS2012”, “Async C# for VS2013”, “Async C# for VS2015”, and so on. I’d rather write one book that stood the test of time, thank you very much.</p>
+
+<p>Though, in retrospect, perhaps yearly editions would have been more profitable…</p>
+
+<p>Back to the point: I’ve avoided diving into the details of <code>async</code> implementations since those details can change, choosing instead to focus on how developers should <em>use</em> <code>async</code>.</p>
+
+<p>With this perspective, Runtime Async is in an interesting position: I (almost) don’t have anything to say. The whole point of Runtime Async is that you <em>don’t</em> have to change how you write code. There is just one minor effect: in the “should I use <code>Task</code> or <code>ValueTask</code>” question, Runtime Async tips the balance just <em>slightly</em> towards <code>Task</code>. Other than that, Runtime Async makes absolutely no difference in how you write code.</p>
+
+<p>Thus, normally, Runtime Async would not really earn a spot on my blog. Yet here you are, reading a blog post about Runtime Async (allegedly, if I ever get to the point). The fact is that I’m considered something of a secondary authority on async (the primary authority of course being Stephen Toub), so I do feel as though I should say something on the subject.</p>
+
+<h2 id="using-runtime-async">Using Runtime Async</h2>
+
+<p>Runtime Async was introduced in .NET 10 as a preview feature. To be honest, I didn’t even use it. I tend not to use preview features in general (the Async CTP being a notable exception). I monitored the development of Runtime Async sufficiently to ensure that there were no <em>usage</em> changes, and then I ignored it. It is a performance optimization, and it would come when it would come.</p>
+
+<p>As of the time of this writing, .NET 11 was just released, and Runtime Async is included in .NET 11; the BCL in particular is compiled with Runtime Async. However, Runtime Async is not on by default for your own code; you have to opt-in to the feature. This is because there are edge cases where Runtime Async is not quite as fast as the state machines (which - in spite of being more complex - have the benefit of a decade and a half of optimization work already done).</p>
+
+<p>You may be wondering whether you <em>should</em> use Runtime Async. I would say probably yes. I haven’t seen any show-stopping performance issues with Runtime Async myself. I expect any performance issues will be ironed out by the time .NET 12 ships and Runtime Async will be on for everyone by default in that version.</p>
+
+<p>FYI, code compiled with Runtime Async works just fine calling code compiled without it, and vice versa. It is fully forward and backward compatible.</p>
+
+<h2 id="what-async-does">What Async Does</h2>
+
+<p>Before diving into Runtime Async, let’s review what <code>async</code> did before it came along. The <a href="/2012/02/async-and-await.html">OG post</a> is still relevant in terms of <em>usage</em>, but let’s peek a bit more into the implementation.</p>
+
+<p>As I say in my “Async Intro” talk, the <code>async</code> keyword does two things: it enables the <code>await</code> keyword and it splits up your method into a state machine. Each <code>await</code> becomes a potential point where execution yields: the method is paused, a continuation is attached to the <code>await</code>ed object, and the thread returns to its caller. Later when the <code>await</code>ed object completes, that continuation runs, and the method resumes executing. I’m not going into all the details such as on what thread the method resumes; details are elsewhere on my blog (and do not change with Runtime Async). It’s the state machine that I’m interested in today.</p>
+
+<p>With the .NET SDK I have installed right now, this .NET 11 code:</p>
+
+<figure class="highlight"><pre><code class="language-csharp" data-lang="csharp"><span class="k">async</span> <span class="n">Task</span> <span class="nf">MyMethod</span><span class="p">()</span>
+<span class="p">{</span>
+	<span class="k">await</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">);</span>
+<span class="p">}</span></code></pre></figure>
+
+<p>is transformed into this (including the supporting state machine):</p>
+
+<figure class="highlight"><pre><code class="language-csharp" data-lang="csharp"><span class="na">[AsyncStateMachine(typeof(&lt;MyMethod&gt;d__9))]</span>
+<span class="k">private</span> <span class="n">Task</span> <span class="nf">MyMethod</span><span class="p">()</span>
+<span class="p">{</span>
+	<span class="p">&lt;</span><span class="n">MyMethod</span><span class="p">&gt;</span><span class="n">d__9</span> <span class="n">stateMachine</span> <span class="p">=</span> <span class="k">default</span><span class="p">(&lt;</span><span class="n">MyMethod</span><span class="p">&gt;</span><span class="n">d__9</span><span class="p">);</span>
+	<span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span> <span class="p">=</span> <span class="n">AsyncTaskMethodBuilder</span><span class="p">.</span><span class="n">Create</span><span class="p">();</span>
+	<span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">1</span><span class="p">;</span>
+	<span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">Start</span><span class="p">(</span><span class="k">ref</span> <span class="n">stateMachine</span><span class="p">);</span>
+	<span class="k">return</span> <span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">Task</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="na">[StructLayout(LayoutKind.Auto)]</span>
+<span class="na">[CompilerGenerated]</span>
+<span class="k">private</span> <span class="k">struct</span> <span class="err">&lt;</span><span class="nc">MyMethod</span><span class="p">&gt;</span><span class="n">d__9</span> <span class="p">:</span> <span class="n">IAsyncStateMachine</span>
+<span class="p">{</span>
+	<span class="k">public</span> <span class="kt">int</span> <span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span><span class="p">;</span>
+	<span class="k">public</span> <span class="n">AsyncTaskMethodBuilder</span> <span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">;</span>
+	<span class="k">private</span> <span class="n">TaskAwaiter</span> <span class="p">&lt;&gt;</span><span class="n">u__1</span><span class="p">;</span>
+
+	<span class="k">private</span> <span class="k">void</span> <span class="nf">MoveNext</span><span class="p">()</span>
+	<span class="p">{</span>
+		<span class="kt">int</span> <span class="n">num</span> <span class="p">=</span> <span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span><span class="p">;</span>
+		<span class="k">try</span>
+		<span class="p">{</span>
+			<span class="n">TaskAwaiter</span> <span class="n">awaiter</span><span class="p">;</span>
+			<span class="k">if</span> <span class="p">(</span><span class="n">num</span> <span class="p">!=</span> <span class="m">0</span><span class="p">)</span>
+			<span class="p">{</span>
+				<span class="n">awaiter</span> <span class="p">=</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">).</span><span class="n">GetAwaiter</span><span class="p">();</span>
+				<span class="k">if</span> <span class="p">(!</span><span class="n">awaiter</span><span class="p">.</span><span class="n">IsCompleted</span><span class="p">)</span>
+				<span class="p">{</span>
+					<span class="n">num</span> <span class="p">=</span> <span class="p">(&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="m">0</span><span class="p">);</span>
+					<span class="p">&lt;&gt;</span><span class="n">u__1</span> <span class="p">=</span> <span class="n">awaiter</span><span class="p">;</span>
+					<span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">AwaitUnsafeOnCompleted</span><span class="p">(</span><span class="k">ref</span> <span class="n">awaiter</span><span class="p">,</span> <span class="k">ref</span> <span class="k">this</span><span class="p">);</span>
+					<span class="k">return</span><span class="p">;</span>
+				<span class="p">}</span>
+			<span class="p">}</span>
+			<span class="k">else</span>
+			<span class="p">{</span>
+				<span class="n">awaiter</span> <span class="p">=</span> <span class="p">&lt;&gt;</span><span class="n">u__1</span><span class="p">;</span>
+				<span class="p">&lt;&gt;</span><span class="n">u__1</span> <span class="p">=</span> <span class="k">default</span><span class="p">(</span><span class="n">TaskAwaiter</span><span class="p">);</span>
+				<span class="n">num</span> <span class="p">=</span> <span class="p">(&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">1</span><span class="p">);</span>
+			<span class="p">}</span>
+			<span class="n">awaiter</span><span class="p">.</span><span class="n">GetResult</span><span class="p">();</span>
+		<span class="p">}</span>
+		<span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">exception</span><span class="p">)</span>
+		<span class="p">{</span>
+			<span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">2</span><span class="p">;</span>
+			<span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetException</span><span class="p">(</span><span class="n">exception</span><span class="p">);</span>
+			<span class="k">return</span><span class="p">;</span>
+		<span class="p">}</span>
+		<span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">2</span><span class="p">;</span>
+		<span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetResult</span><span class="p">();</span>
+	<span class="p">}</span>
+
+<span class="na">	[DebuggerHidden]</span>
+	<span class="k">private</span> <span class="k">void</span> <span class="nf">SetStateMachine</span><span class="p">([</span><span class="n">Nullable</span><span class="p">(</span><span class="m">1</span><span class="p">)]</span> <span class="n">IAsyncStateMachine</span> <span class="n">stateMachine</span><span class="p">)</span>
+	<span class="p">{</span>
+		<span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetStateMachine</span><span class="p">(</span><span class="n">stateMachine</span><span class="p">);</span>
+	<span class="p">}</span>
+<span class="p">}</span></code></pre></figure>
+
+<p>If you squint a bit, you can see the original code: the initial state is <code>-1</code>, so the it calls <code>Task.Delay(1).GetAwaiter()</code> and if it is not completed, sets the state to <code>0</code>, wires up the continuation (<code>OnCompleted</code>), and returns. The next time <code>MoveNext</code> is called, it pulls the result off the awaiter, sets the state to <code>-2</code> (the terminal state), and passes the result (nothing or an exception) to the async method builder helper. More complex method bodies generate much more complex state machines.</p>
+
+<p>The exact details aren’t important; the takeaway is that this is complex code.</p>
+
+<div class="alert alert-info">
+  <p><i class="fa fa-hand-o-right fa-2x pull-left"></i></p>
+
+  <p>One fun side note is that the state machine method is named <code>MoveNext</code>. I have my own theory about this, which has never been confirmed by anyone on the C# compiler team, so it’s just my own musing. My guess is that whoever first was given the assignment to implement <code>async</code> took a look at the “transform this method into a state machine” request, and realized it was <em>very similar</em> to a “transform this method into a state machine” operation <em>already in the compiler</em> - namely, <a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/building-software/iterators?WT.mc_id=DT-MVP-5000058" class="alert-link">iterator blocks</a>. This person then started with a copy/paste of that transformation code, which included <code>MoveNext</code> as <a href="https://learn.microsoft.com/dotnet/api/system.collections.ienumerator.movenext?WT.mc_id=DT-MVP-5000058#system-collections-ienumerator-movenext" class="alert-link">its “do the next thing” state machine method name</a>, and so we ended up with <code>MoveNext</code> in the <code>async</code> state machine, even though that name is never exposed - just observed in stack traces.</p>
+</div>
+
+<p>Another takeaway of <code>async</code> code is that it does complicate developer tools quite considerably. It took several years to get Visual Studio (and Code), plus various decompilers, profilers, etc., to all be capable of handling <code>async</code> code in a way that wasn’t painful. These days, the .NET runtime will even clean up exception stack traces for you automatically. Tip: if you’re still on .NET Framework, I feel for you, and suggest you take a look at <a href="https://github.com/benaadams/Ben.Demystifier">Ben.Demystifier</a> for similar stack trace cleanup helpers.</p>
+
+<h2 id="what-runtime-async-does">What Runtime Async Does</h2>
+
+<p>Let’s compile the same exact code in .NET 11, this time turning on Runtime Async:</p>
+
+<figure class="highlight"><pre><code class="language-csharp" data-lang="csharp"><span class="k">async</span> <span class="n">Task</span> <span class="nf">MyMethod</span><span class="p">()</span>
+<span class="p">{</span>
+	<span class="k">await</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">);</span>
+<span class="p">}</span></code></pre></figure>
+
+<p>becomes:</p>
+
+<figure class="highlight"><pre><code class="language-csharp" data-lang="csharp"><span class="na">[MethodImpl(MethodImplOptions.Async)]</span>
+<span class="k">private</span> <span class="n">Task</span> <span class="nf">MyMethod</span><span class="p">()</span>
+<span class="p">{</span>
+	<span class="n">AsyncHelpers</span><span class="p">.</span><span class="n">Await</span><span class="p">(</span><span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">));</span>
+	<span class="k">return</span><span class="p">;</span>
+<span class="p">}</span></code></pre></figure>
+
+<p>Seriously, that’s the whole method. No squinting necessary this time: the method calls <code>Task.Delay(1)</code> and the <code>await</code> is converted into a <a href="https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.asynchelpers?WT.mc_id=DT-MVP-5000058">method call</a>.</p>
+
+<p>The <code>MethodImplOptions.Async</code> flag informs the runtime that it’s responsible for managing this method. One aspect of this is the return value; <code>MyMethod</code> returns a <code>Task</code> but the <code>return</code> statement has no return value. The generated IL actually uses <code>ret</code> without a value on the stack to return; this <em>would</em> be a stack underflow but the <code>MethodImplOptions.Async</code> flag ensures the runtime handles this method correctly.</p>
+
+<h2 id="so-what">So What?</h2>
+
+<p>One of the benefits of Runtime Async is that it can allocate less. It won’t necessarily <em>always</em> allocate less, but in the common case of one <code>async</code> method calling another and doing very little else, it is possible that Runtime Async can just do away with the intermediate <code>Task</code> completely. Essentially, it is capable of determining whether you <em>could have</em> used <code>ValueTask</code> and automatically just doing that for you. This is why I said in the introduction that Runtime Async tips the balance just slightly in favor of using <code>Task</code>: because it can automatically convert that to <code>ValueTask</code> in some cases (and I expect the scope of those cases to grow with future Runtime Async optimization improvements).</p>
+
+<p>Another performance benefit of Runtime Async is that the JIT optimizer can “see” the code much more clearly. Previously, the C# compiler generated the state machine and the JIT compiler got that huge mess and had to try to optimize that. Now, the C# compiler generates much smaller code, e.g., with <code>await</code> just becoming <code>AsyncHelpers.Await</code>, and the JIT compiler can do much better optimization of the simpler code. Remember that the JIT compiler is under time constraints: it has to balance “optimize the code” with “this code needs to run now”, so it has to have heuristics where it will just throw up its hands at complex code and just run it as-is. It’s not hard to imagine an optimization that proves some fact before the <code>await</code> and applies that fact after the <code>await</code>; in the original code, that would be two different branches (across different invocations!) in a complex state machine; in the new code, the fact just has to cross a method boundary. In essence, the JIT now knows about <code>await</code> as a first-class operation, and should be able to optimize <em>around</em> it much more efficiently.</p>
+
+<p>A final performance benefit of Runtime Async is that the code is just plain smaller. This means less code in memory, fewer IL instructions, etc. Reducing code <em>size</em> to this degree can have secondary performance benefits as well.</p>
+
+<p>Runtime Async also has a non-performance benefit: the simpler code is much easier for developer tools to understand. Stack traces will be naturally clearer (both before and after exceptions are thrown), and future profilers, debuggers, etc, should have a much easier time supporting <code>async</code> code.</p>
+
+<p>In summary, I expect Runtime Async to be more of a performance <em>leap</em> than just an incremental optimization, edge cases notwithstanding. In the future, I expect many more Runtime Async optimizations, making <code>async</code> even better!</p>
+
+  </article>
+    
+    <footer class="hidden-print">
+        <div class="alert alert-info" markdown="1">
+            <i class="fa fa-hand-o-right fa-2x pull-left"></i>
+            
+            <div>Has this been helpful? You can show your appreciation by <a href="https://github.com/sponsors/StephenCleary?frequency=one-time&amount=5" class="alert-link">leaving a "coffee" tip.</a> Thanks!</div>
+        </div>
+
+        
+        
+        <ul class="pager">
+            <li class="previous"><a href="/2025/12/debug-dumps-in-visual-studio.html" title="Debug Dumps in Visual Studio">&larr; Previous Post</a></li>
+            
+        </ul>
+
+        <div id="comments"></div>
+    </footer>
+</div>
+        </div>
+        <div class="col-sm-2 col-md-3 col-md-offset-0 col-lg-2 col-lg-offset-1 affix hidden-print" data-spy="affix" role="navigation">
+            
+            
+        </div>
+        <div class="col-sm-2 sidebar hidden-print">
+            <div class="panel panel-default">
+                <div class="panel-heading">About Stephen Cleary</div>
+                <div class="panel-body">
+                    <div class="center"><img src="https://stephencleary.com/www.assets/Me-large.jpg"/></div>
+                    <div class="center vertical-margins">Stephen Cleary is a <a href="https://stephencleary.com/god/">Christian</a>, husband, father, and programmer living in Northern Michigan.</div>
+                    <div class="center"><a href="http://mvp.microsoft.com/en-us/mvp/Stephen%20Cleary-5000058"><img class="mvp-logo" src="https://stephencleary.com/www.assets/MVP.png"/></a></div>
+                </div>
+            </div>
+            <div class="panel panel-primary">
+                <div class="panel-heading">My book</div>
+                <div class="panel-body center">
+                    <div><a href="https://stephencleary.com/book/"><img src="https://stephencleary.com/www.assets/Book-2nd-small.jpg"/></a></div>
+                    <div>Available from <a href="https://www.amazon.com/dp/149205450x/ref=as_li_ss_tl?&ref=pd_sl_a04BABB1D18C7F2658168FF785&linkCode=sl1&tag=stepheclearys-20&linkId=fb22bb126d6e60f305fecddf3d4ecbd8" rel="nofollow">Amazon (print/Kindle)</a>, <a href="https://learning.oreilly.com/library/view/concurrency-in-c/9781492054498/" rel="nofollow">O'Reilly (Safari)</a>, or <a href="https://www.ebooks.com/cj.asp?IID=209766469&cjsku=209766469" rel="nofollow">eBooks.com (PDF/epub)</a>.</div>
+                    <div>Also available in <a href="https://www.labirint.ru/books/745595/" rel="nofollow">Russian</a>, <a href="https://item.jd.com/12769567.html" rel="nofollow">Chinese</a>, and <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=270818316" rel="nofollow">Korean</a>.</div>
+                </div>
+            </div>
+            <div class="panel panel-default">
+                <div class="panel-heading">Advertisement</div>
+                <div><a href="https://stephencleary.com/contract/">I am available for contract work if you need in-depth assistance!</a></div>
+                <div>This page may contain affiliate links.</div>
+            </div>
+            
+            <div class="panel panel-primary">
+                <div class="panel-heading">Popular Posts</div>
+                <div class="panel-body">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li><a href="/2012/02/async-and-await.html">Async/await Intro</a></li>
+                        <li><a href="/2013/11/there-is-no-thread.html">There Is No Thread</a></li>
+                        <li><a href="/2012/07/dont-block-on-async-code.html">Don't Block on Async Code</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="panel panel-default">
+                <div class="panel-heading">Series</div>
+                <div class="panel-body">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li><a href="/2016/02/react-redux-todomvc.html">React/Redux TodoMVC</a></li>
+                        <li><a href="/2014/04/a-tour-of-task-part-0-overview.html">A Tour of Task</a></li>
+                        <li><a href="/2013/10/taskrun-etiquette-and-proper-usage.html">Task.Run Etiquette</a></li>
+                        <li><a href="/2013/05/taskrun-vs-backgroundworker-intro.html">Task.Run vs. BackgroundWorker</a></li>
+                        <li><a href="/2013/01/async-oop-0-introduction.html">Async OOP</a></li>
+                        <li><a href="/2009/04/tcpip-net-sockets-faq.html">TCP/IP .NET Sockets FAQ</a></li>
+                        <li><a href="/2013/10/managed-services-roundup.html">Managed Services</a></li>
+                        <li><a href="/2009/08/how-to-implement-idisposable-and.html">IDisposable and Finalizers</a></li>
+                        <li><a href="/2011/02/option-parsing-introduction.html">Option Parsing</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="google">
+        <gcse:searchresults></gcse:searchresults>
+    </div>
+    
+    <!-- jQuery -->
+<script src="//code.jquery.com/jquery-2.1.1.min.js"></script>
+<script type="text/javascript">window.jQuery || document.write('<script src="/lib/jquery-2.1.1.min.js"><\/script>')</script>
+
+<!-- Bootstrap -->
+<script src="//netdna.bootstrapcdn.com/bootstrap/3.1.1/js/bootstrap.min.js"></script>
+<script type="text/javascript">window.jQuery.fn.modal || document.write('<script src="/lib/bootstrap.min.js"><\/script>')</script>
+<script type="text/javascript">
+    (function($) {
+        $(function() {
+            if ($('body').css('color') !== 'rgb(102, 102, 102)') {
+                $('head').prepend('<link rel="stylesheet" href="/lib/bootstrap.min.css" />');
+            }
+        });
+    })(window.jQuery);
+</script>
+
+<!-- Font Awesome -->
+<span id="facheck" class="fa" style="display:none"></span>
+<script type="text/javascript">
+    (function($) {
+        $(function() {
+            if ($('#facheck').css('fontFamily') !== 'FontAwesome') {
+                $('head').prepend('<link rel="stylesheet" href="/lib/font-awesome.min.css" />');
+            }
+        });
+    })(window.jQuery);
+</script>
+
+<!-- Scroll the sidebar into view (if necessary) -->
+
+
+<!-- Moment -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/moment.js/2.6.0/moment.min.js"></script>
+<script type="text/javascript">window.moment || document.write('<script src="/lib/moment.min.js"><\/script>')</script>
+
+<!-- Google analytics -->
+<script type="text/javascript">
+    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+            m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+    })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+    ga('create', 'UA-8910661-5', 'stephencleary.com');
+    ga('send', 'pageview');
+</script>
+
+<!-- Show appropriate elements based on time -->
+<script type="text/javascript">
+    (function ($) {
+        $(function () {
+            var targets = $('[data-hide-after]');
+            targets.each(function () {
+                var $item = $(this);
+                if (moment() < moment($item.attr('data-hide-after'))) {
+                    $item.removeClass('hidden');
+                }
+            });
+        });
+    })(window.jQuery);
+</script>
+
+
+
+
+<!-- Email obfuscation -->
+<script type="text/javascript">
+    (function($) {
+        $(function() {
+            var x = 'an',
+                y = 'steph',
+                email = 'mailto:' + y + 'en' + x + 'dm' + x + 'dy@' + 'gma' + 'il.' + 'com';
+            $('.email-link').attr('href', email);
+        });
+    })(window.jQuery);
+</script>
+
+
+
+<script src="/lib/uuid-v3-3.2.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/showdown@1.8.6/dist/showdown.min.js" integrity="sha256-dwhppIrxD8qC6lNulndZgtIm4XBU9zoMd9OUoXzIDAE=" crossorigin="anonymous"></script>
+<script src="/lib/sanitize-html-1.18.2.min.js"></script>
+<script src="/lib/autosize.min.js"></script>
+<script src="/lib/base64js.min.js"></script>
+<script src="/lib/md5.min.js"></script>
+
+<script type="text/javascript">
+
+var pageUrl = "https://blog.stephencleary.com" + "/2026/12/runtime-async.html";
+
+// (unnecessary) 1) If the URL starts with http://, replace with https://
+
+// 2) Take the URL path (not including scheme and domain).
+var url = document.createElement('a');
+url.href = pageUrl; //'https://developer.mozilla.org:8080/en-US/search?q=URL#search-results-close-container';
+var path = url.pathname;
+
+// 3) Path: If the path ends with .html or any two- to six-character [A-Za-z0-9] extension, strip it.
+if (path.endsWith(".html"))
+    path = path.substr(0, path.length - 5);
+else
+    path = path.replace(/\.[A-Za-z0-9]{2,6}$/, "");
+
+// 4) Path: For each UTF-16 code unit, if it's not in the whitelist [A-Za-z0-9-_;.~()], then replace it with _.
+path = path.replace(/[^-A-Za-z0-9_;.~()]/g, "_");
+
+// 5) Path: Trim leading and trailing _ characters.
+path = path.replace(/^_+|_+$/g, "");
+
+// 6) Calculate the V3 URL GUID for the URL.
+var guid = uuidv3(pageUrl, uuidv3.URL);
+
+// 7) Combine the path and lowercase-hyphenated GUID, separated by '-'.
+var postId = path + "-" + guid;
+
+var nofollowLinkExtension = {
+    type: 'output',
+    regex: /(<a[^<]+<\/a>)/g,
+    replace: (match, $1, $2) => {
+        var result = $('<div/>').append($($1).attr('rel', 'nofollow noopener ugc')).html();
+        return result;
+    }
+};
+showdown.extension('nofollowLink', nofollowLinkExtension);
+
+var comments;
+var markdownConverter = new showdown.Converter({
+    omitExtraWLInCodeBlocks: true,
+    noHeaderId: true,
+    headerLevelStart: 3,
+    simplifiedAutoLink: true,
+    excludeTrailingPunctuationFromURLs: true,
+    literalMidWordUnderscores: true,
+    strikethrough: true,
+    smoothLivePreview: true,
+    disableForced4SpacesIndentedSublists: true,
+    extensions: ['nofollowLink']
+});
+var sanitizeOptions = {
+    allowedTags: [ 'blockquote', 'p', 'a', 'ul', 'ol', 'nl', 'li', 'b', 'i', 'strong', 'em', 'strike', 'code', 'br', 'div', 'pre', 'img' ],
+    allowedAttributes: {
+        a: [
+            'href',
+            {
+                name: 'rel',
+                multiple: true,
+                values: ['nofollow', 'noopener', 'ugc']
+            }
+        ],
+        img: [ 'src' ]
+    },
+    allowedIframeHostnames: []
+};
+
+function fixedEncodeURIComponent(str) {
+  return encodeURIComponent(str).replace(/[!'()*]/g, function(c) {
+    return '%' + c.charCodeAt(0).toString(16);
+  });
+}
+
+function filterComments(replyTo) {
+    return comments
+        .filter(function (x) { return x.replyTo === replyTo; })
+        .sort(function (a, b) { return a.timestamp - b.timestamp; });
+}
+
+function avatarUri(authorEmailMD5) {
+    if (authorEmailMD5 === "")
+        return "https://www.gravatar.com/avatar/?d=mp&f=y";
+    else
+        return "https://www.gravatar.com/avatar/" + authorEmailMD5 + "?d=retro";
+}
+
+var jwk = {"kty":"RSA","alg":"RSA-OAEP","n":"wviXqUJGtV8hZrvJMcTbyzm7MmiJSqsAfWI_7pCyAhXXzz5C9F3NtXp79CCUMqkOck6IbNKUntPtGNOGwtoc5LTJNKLhx3TPi4TJyKUSfNr3pAdLpMRNeeRXCHFyyVsDb6z8ueixlKzdbDpZhV05bam49PurMHfeexJ3EJy2NpdFviykRJxtrERi6ckBe96VMlT_pHHIWLN5EwOK54DvNn1DYjiFK5ux5WRCFatZByzytrFvIllZRctNXZ8oTuMjQwKLY2bUrURblbIvLfX-9Yd7uVgdUSFE7-vSel9-DMyp_NQ-NRXrQbJG7IAYhSGSx-TPepCDPbFpMq3yC0iET7wF7-OQOb-Kwej_TKVJv-z4SbN-cpCqaMr5Q9scyGih7xr1YrOhe3TMs_cbgjtxsZbzkOqcuRreON_sGb9nlDpSIFCo6aH47GeMkA23Hk3HXAPyYQ7AfWhU9daiPcySiAFnfkrg2QvFNJmMSZ-bo4Co-JkjiqKw-LEpOw6Ed9LK4walxWUAqPGcT4_Uys3TH9XVex9_rEmigHXiJY3_Lwi6mTSkW10-zen5UXxqnyHpMxlmumohT96OyLyhEPeaaq8FrTYMCX8TiMOst3jF5QCNP-LFz21yeUEAr5_3-FKV2mjWEU9iW0dOOVTII2rlD0WtCkqkDwZtakQ1ynGdW1E","e":"AQAB"};
+
+function commentId(id) { return "comment-" + id; }
+
+function $commentForm(hideForm, comment) {
+    var $previewDiv = $('<div/>');
+    var $authorEmailEncrypted = $('<input type="hidden" name="authorEmailEncrypted">');
+    var $authorEmailMD5 = $('<input type="hidden" name="authorEmailMD5">');
+    var $email = $('<input type="email" name="email" class="form-control" placeholder="Email">');
+    var $name = $('<input type="text" name="authorName" class="form-control" placeholder="Name">');
+    var $url = $('<input type="url" name="authorUri" class="form-control" placeholder="Url">');
+    var $message = $('<textarea name="message" class="form-control" placeholder="Message"/></textarea>');
+    autosize($message);
+    var $replyTo = $('<input type="hidden" name="replyTo">').val("");
+    var $recaptcha = $('<div class="g-recaptcha" data-sitekey="6LfSaV8UAAAAAEFq-7HeUDiSQCkCtLtO_yc_SOi_"></div>');
+    var $buttonBar = $('<div class="comment-form-buttonbar"/>').append($('<button type="submit" class="btn btn-primary pull-right">Submit</button>'), $recaptcha);
+    var $form = $('<form method="POST" action="https://blogcomments.azurewebsites.net/api/Function1"/>')
+        .append($('<input type="hidden" name="postId">').val(postId))
+        .append($('<input type="hidden" name="postUri">').val(location.href.replace(/#.*/, '')))
+        .append($replyTo)
+        .append($authorEmailEncrypted)
+        .append($authorEmailMD5)
+        .append($('<div class="form-group"><label>Name (optional)</label></div>').append($name))
+        .append($('<div class="form-group"><label>Email (optional; always encrypted, never shared)</label></div>').append($email))
+        .append($('<div class="form-group"><label>Url (optional; must start with "http://" or "https://")</label></div>').append($url))
+        .append($('<div class="form-group"><label>Message (supports some Markdown/HTML)</label></div>').append($message));
+    if (comment) {
+        $replyTo.val(comment._id);
+    }
+    const serialize_form = form => JSON.stringify(
+        Array.from(new FormData(form).entries())
+            .reduce((m, [ key, value ]) => Object.assign(m, { [key]: value }), {})
+    );
+    $form.submit(function (e) {
+        e.preventDefault();
+        hideForm();
+        var postAction = $form.attr('action');
+        var postBody = serialize_form($form.get(0));
+        console.log(postBody);
+        var retries = 5;
+
+        function postIt() {
+            var post = $.post(postAction, postBody, "json");
+            post.done(function () {
+                alert("Comment successfully posted. It should appear on this page in a minute or so.");
+            });
+            post.error(function () {
+                var message = "Failed to post comment";
+                if (post.responseText)
+                    message += ": " + post.responseText;
+                
+                if (--retries > 0) {
+                    console.log(message);
+                    postIt();
+                } else {
+                    alert(message);
+                }
+            });
+        }
+
+        postIt();
+    });
+
+    function createComment() {
+        return normalizeComment({
+            date: moment().format(),
+            _id: "_",
+            replyTo: comment ? comment._id : undefined,
+            authorName: $name.val(),
+            authorEmailMD5: $authorEmailMD5.val(),
+            authorUri: $url.val(),
+            message: $message.val()
+        });
+    };
+
+    function recreatePreview() {
+        var email = $email.val();
+        if (email && email.indexOf("@") !== -1) {
+            var data = new TextEncoder().encode($email.val());
+            window.crypto.subtle.importKey("jwk", jwk, { name: "RSA-OAEP", hash: { name: "SHA-1" } }, false, ["encrypt"]).then(function (encryptionKey) {
+                return window.crypto.subtle.encrypt({ name: "RSA-OAEP" }, encryptionKey, data)
+                    .then(function (encrypted) {
+                        var array = new Uint8Array(encrypted);
+                        var text = base64js.fromByteArray(array);
+                        $authorEmailEncrypted.val(text);
+                        return text;
+                    });
+            });
+            $authorEmailMD5.val(md5($email.val().replace(/^ +| +$/g, '').toLowerCase()));
+        } else {
+            $authorEmailMD5.val("");
+            $authorEmailEncrypted.val("");
+        }
+
+        var $newPreview = $comment(false, createComment());
+        // Turn off permalink and anchor
+        var $anchor = $newPreview.find('.comment-date a');
+        $anchor.replaceWith($('<span/>').text($anchor.text()));
+        $newPreview.find('.comment-anchor').remove();
+        $previewDiv.empty();
+        $previewDiv.append($newPreview);
+    };
+
+    recreatePreview();
+    $name.on('change keyup input paste', recreatePreview);
+    $email.on('change keyup input paste', recreatePreview);
+    $url.on('change keyup input paste', recreatePreview);
+    $message.on('change keyup input paste', recreatePreview);
+
+    $form.append($('<h3>Preview:</h3>'), $previewDiv, $buttonBar);
+    return {
+        $form: $('<div class="comment-form"/>').append($form),
+        onShow: function() { grecaptcha.render($recaptcha[0]); }
+    };
+}
+
+function $replyButton(comment) {
+    var $button;
+    if (comment)
+        $button = $('<button class="btn btn-primary comment-reply"><i class="fa fa-reply"></i> Reply</button>');
+    else
+        $button = $('<button class="btn btn-primary comment-new"><i class="fa fa-plus-square"></i> New Comment</button>');
+    return $button;
+}
+
+var now = moment();
+function $comment(includeForm, comment) {
+    var message = sanitizeHtml(markdownConverter.makeHtml(comment.message), sanitizeOptions);
+    var $commentDiv = $('<div class="comment"/>');
+    var publicationDate = moment(comment.date);
+    var $author = $('<div class="comment-author"/>').append($('<span class="comment-author-name"/>').text(comment.authorName));
+    if (comment.authorUri !== "")
+        $author.append($('<span> • </span>'), $('<a class="comment-author-uri" rel="nofollow noopener ugc"/>').attr('href', comment.authorUri).text(comment.authorUri));
+    var $headerDiv = $('<div class="comment-header"/>').append(
+        $('<div class="comment-author-profile" style="float:left;"/>').append($('<img class="comment-author-profile-image" src="' + avatarUri(comment.authorEmailMD5) + '"/>')),
+        $author,
+        $('<div class="comment-date" />').append(
+            $('<a/>').attr('href', '#' + commentId(comment._id)).attr('title', 'permalink').text(publicationDate.from(now) + ' (' + publicationDate.format('YYYY-MM-DD hh:mm:ss a') + ')')
+        )
+    );
+    if (comment.replyTo !== "") {
+        var parent = comments.filter(function (x) { return x._id === comment.replyTo })[0];
+        $headerDiv.append($('<div/>').append($('<a/>').attr('href', '#' + commentId(comment.replyTo)).text('In reply to ' + parent.authorName)));
+    }
+
+    $commentDiv.append($('<div class="comment-anchor"/>').attr('id', commentId(comment._id)),
+        $headerDiv,
+        $('<div class="comment-message" style="clear:both;"/>').html(message)
+    );
+
+    var $commentContainer = $('<div class="comment-container"/>').append($commentDiv);
+    if (includeForm)
+        $commentContainer.append($expandCollapseForm(comment));
+    var childComments = filterComments(comment._id);
+    for (var i = 0; i != childComments.length; ++i) {
+        var child = childComments[i];
+        $commentContainer.append($comment(includeForm, child));
+    }
+
+    return $commentContainer;
+}
+
+function normalizeComment(x) {
+    var uri = x.authorUri;
+    if (!uri || (!uri.startsWith("http://") && !uri.startsWith("https://")))
+        uri = "";
+    return {
+            _id: x._id,
+            authorName: x.authorName || "Anonymous",
+            authorEmailMD5: x.authorEmailMD5 || "",
+            authorUri: uri,
+            message: x.message || "",
+            replyTo: x.replyTo || "",
+            date: x.date,
+            timestamp: moment(x.date).valueOf()
+    };
+}
+
+function $expandCollapseForm(comment) {
+    var $button = $replyButton(comment);
+    var formObj = $commentForm(hideForm, comment);
+    var $form = formObj.$form.addClass("comment-hidden");
+    var onShow = formObj.onShow;
+    function showForm() {
+        $button.addClass("comment-hidden");
+        if (onShow) {
+            onShow();
+            onShow = null;
+        }
+        $form.removeClass("comment-hidden");
+    }
+    function hideForm() {
+        $form.addClass("comment-hidden");
+        $button.removeClass("comment-hidden");
+    }
+    $button.click(showForm);
+    return $('<div/>').append($button, $form);
+}
+
+function recaptchaLoaded() {
+    var req = new XMLHttpRequest();
+    req.addEventListener("load", function () {
+        var $commentDiv = $('#comments');
+        if (req.status === 404 || req.status === 200) {
+            if (req.status === 404) {
+                comments = [];
+            } else {
+                comments = JSON.parse(req.responseText).map(normalizeComment);
+            }
+            var commentCounter = document.getElementById('comment-counter');
+            commentCounter.innerText = comments.length + " " + commentCounter.innerText;
+            var toplevelComments = filterComments("");
+            for (var i = 0; i != toplevelComments.length; ++i) {
+                var comment = toplevelComments[i];
+                $commentDiv.append($comment(true, comment));
+            }
+            if (comments.length !== 0) {
+                $commentDiv.append($expandCollapseForm());
+            }
+        }
+        $commentDiv.prepend($expandCollapseForm());
+    });
+    req.open('GET', "https://comments.stephencleary.com/" + postId + ".json");
+    req.send();
+}
+</script>
+
+<script src="https://www.google.com/recaptcha/api.js?onload=recaptchaLoaded&amp;render=explicit"></script>
+
+
+
+<!-- Moment -->
+<script type="text/javascript">
+    (function($) {
+        $(function () {
+            $('time').each(function (_, e) {
+                var startOfToday = moment().startOf('day');
+                var publicationDate = moment($(e).attr('datetime'), 'YYYY-MM-DD');
+                var difference = startOfToday.diff(publicationDate, 'days');
+                var text = difference === 0 ? 'Today' :
+                    difference === 1 ? 'Yesterday' :
+                    publicationDate.from(startOfToday);
+                $(e).text(function(_, oldText) { return text + ' (' + oldText + ')'; });
+            });
+        });
+    })(window.jQuery);
+</script>
+
+
+
+
+</body>
+</html>
