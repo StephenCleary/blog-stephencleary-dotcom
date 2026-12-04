@@ -45,7 +45,7 @@ With the .NET SDK I have installed right now, this .NET 11 code:
 {% highlight csharp %}
 async Task MyMethod()
 {
-	await Task.Delay(1);
+    await Task.Delay(1);
 }
 {% endhighlight %}
 
@@ -55,61 +55,61 @@ is transformed into this (including the supporting state machine):
 [AsyncStateMachine(typeof(<MyMethod>d__9))]
 private Task MyMethod()
 {
-	<MyMethod>d__9 stateMachine = default(<MyMethod>d__9);
-	stateMachine.<>t__builder = AsyncTaskMethodBuilder.Create();
-	stateMachine.<>1__state = -1;
-	stateMachine.<>t__builder.Start(ref stateMachine);
-	return stateMachine.<>t__builder.Task;
+    <MyMethod>d__9 stateMachine = default(<MyMethod>d__9);
+    stateMachine.<>t__builder = AsyncTaskMethodBuilder.Create();
+    stateMachine.<>1__state = -1;
+    stateMachine.<>t__builder.Start(ref stateMachine);
+    return stateMachine.<>t__builder.Task;
 }
 
 [StructLayout(LayoutKind.Auto)]
 [CompilerGenerated]
 private struct <MyMethod>d__9 : IAsyncStateMachine
 {
-	public int <>1__state;
-	public AsyncTaskMethodBuilder <>t__builder;
-	private TaskAwaiter <>u__1;
+    public int <>1__state;
+    public AsyncTaskMethodBuilder <>t__builder;
+    private TaskAwaiter <>u__1;
 
-	private void MoveNext()
-	{
-		int num = <>1__state;
-		try
-		{
-			TaskAwaiter awaiter;
-			if (num != 0)
-			{
-				awaiter = Task.Delay(1).GetAwaiter();
-				if (!awaiter.IsCompleted)
-				{
-					num = (<>1__state = 0);
-					<>u__1 = awaiter;
-					<>t__builder.AwaitUnsafeOnCompleted(ref awaiter, ref this);
-					return;
-				}
-			}
-			else
-			{
-				awaiter = <>u__1;
-				<>u__1 = default(TaskAwaiter);
-				num = (<>1__state = -1);
-			}
-			awaiter.GetResult();
-		}
-		catch (Exception exception)
-		{
-			<>1__state = -2;
-			<>t__builder.SetException(exception);
-			return;
-		}
-		<>1__state = -2;
-		<>t__builder.SetResult();
-	}
+    private void MoveNext()
+    {
+        int num = <>1__state;
+        try
+        {
+            TaskAwaiter awaiter;
+            if (num != 0)
+            {
+                awaiter = Task.Delay(1).GetAwaiter();
+                if (!awaiter.IsCompleted)
+                {
+                    num = (<>1__state = 0);
+                    <>u__1 = awaiter;
+                    <>t__builder.AwaitUnsafeOnCompleted(ref awaiter, ref this);
+                    return;
+                }
+            }
+            else
+            {
+                awaiter = <>u__1;
+                <>u__1 = default(TaskAwaiter);
+                num = (<>1__state = -1);
+            }
+            awaiter.GetResult();
+        }
+        catch (Exception exception)
+        {
+            <>1__state = -2;
+            <>t__builder.SetException(exception);
+            return;
+        }
+        <>1__state = -2;
+        <>t__builder.SetResult();
+    }
 
-	[DebuggerHidden]
-	private void SetStateMachine([Nullable(1)] IAsyncStateMachine stateMachine)
-	{
-		<>t__builder.SetStateMachine(stateMachine);
-	}
+    [DebuggerHidden]
+    private void SetStateMachine([Nullable(1)] IAsyncStateMachine stateMachine)
+    {
+        <>t__builder.SetStateMachine(stateMachine);
+    }
 }
 {% endhighlight %}
 
@@ -132,7 +132,7 @@ Let's compile the same exact code in .NET 11, this time turning on Runtime Async
 {% highlight csharp %}
 async Task MyMethod()
 {
-	await Task.Delay(1);
+    await Task.Delay(1);
 }
 {% endhighlight %}
 
@@ -142,8 +142,8 @@ becomes:
 [MethodImpl(MethodImplOptions.Async)]
 private Task MyMethod()
 {
-	AsyncHelpers.Await(Task.Delay(1));
-	return;
+    AsyncHelpers.Await(Task.Delay(1));
+    return;
 }
 {% endhighlight %}
 
