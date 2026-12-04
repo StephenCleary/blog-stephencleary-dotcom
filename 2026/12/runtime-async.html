@@ -322,7 +322,7 @@ img.comment-author-profile-image {
 
 <figure class="highlight"><pre><code class="language-csharp" data-lang="csharp"><span class="k">async</span> <span class="n">Task</span> <span class="nf">MyMethod</span><span class="p">()</span>
 <span class="p">{</span>
-	<span class="k">await</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">);</span>
+    <span class="k">await</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">);</span>
 <span class="p">}</span></code></pre></figure>
 
 <p>is transformed into this (including the supporting state machine):</p>
@@ -330,61 +330,61 @@ img.comment-author-profile-image {
 <figure class="highlight"><pre><code class="language-csharp" data-lang="csharp"><span class="na">[AsyncStateMachine(typeof(&lt;MyMethod&gt;d__9))]</span>
 <span class="k">private</span> <span class="n">Task</span> <span class="nf">MyMethod</span><span class="p">()</span>
 <span class="p">{</span>
-	<span class="p">&lt;</span><span class="n">MyMethod</span><span class="p">&gt;</span><span class="n">d__9</span> <span class="n">stateMachine</span> <span class="p">=</span> <span class="k">default</span><span class="p">(&lt;</span><span class="n">MyMethod</span><span class="p">&gt;</span><span class="n">d__9</span><span class="p">);</span>
-	<span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span> <span class="p">=</span> <span class="n">AsyncTaskMethodBuilder</span><span class="p">.</span><span class="n">Create</span><span class="p">();</span>
-	<span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">1</span><span class="p">;</span>
-	<span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">Start</span><span class="p">(</span><span class="k">ref</span> <span class="n">stateMachine</span><span class="p">);</span>
-	<span class="k">return</span> <span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">Task</span><span class="p">;</span>
+    <span class="p">&lt;</span><span class="n">MyMethod</span><span class="p">&gt;</span><span class="n">d__9</span> <span class="n">stateMachine</span> <span class="p">=</span> <span class="k">default</span><span class="p">(&lt;</span><span class="n">MyMethod</span><span class="p">&gt;</span><span class="n">d__9</span><span class="p">);</span>
+    <span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span> <span class="p">=</span> <span class="n">AsyncTaskMethodBuilder</span><span class="p">.</span><span class="n">Create</span><span class="p">();</span>
+    <span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">1</span><span class="p">;</span>
+    <span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">Start</span><span class="p">(</span><span class="k">ref</span> <span class="n">stateMachine</span><span class="p">);</span>
+    <span class="k">return</span> <span class="n">stateMachine</span><span class="p">.&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">Task</span><span class="p">;</span>
 <span class="p">}</span>
 
 <span class="na">[StructLayout(LayoutKind.Auto)]</span>
 <span class="na">[CompilerGenerated]</span>
 <span class="k">private</span> <span class="k">struct</span> <span class="err">&lt;</span><span class="nc">MyMethod</span><span class="p">&gt;</span><span class="n">d__9</span> <span class="p">:</span> <span class="n">IAsyncStateMachine</span>
 <span class="p">{</span>
-	<span class="k">public</span> <span class="kt">int</span> <span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span><span class="p">;</span>
-	<span class="k">public</span> <span class="n">AsyncTaskMethodBuilder</span> <span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">;</span>
-	<span class="k">private</span> <span class="n">TaskAwaiter</span> <span class="p">&lt;&gt;</span><span class="n">u__1</span><span class="p">;</span>
+    <span class="k">public</span> <span class="kt">int</span> <span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span><span class="p">;</span>
+    <span class="k">public</span> <span class="n">AsyncTaskMethodBuilder</span> <span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">;</span>
+    <span class="k">private</span> <span class="n">TaskAwaiter</span> <span class="p">&lt;&gt;</span><span class="n">u__1</span><span class="p">;</span>
 
-	<span class="k">private</span> <span class="k">void</span> <span class="nf">MoveNext</span><span class="p">()</span>
-	<span class="p">{</span>
-		<span class="kt">int</span> <span class="n">num</span> <span class="p">=</span> <span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span><span class="p">;</span>
-		<span class="k">try</span>
-		<span class="p">{</span>
-			<span class="n">TaskAwaiter</span> <span class="n">awaiter</span><span class="p">;</span>
-			<span class="k">if</span> <span class="p">(</span><span class="n">num</span> <span class="p">!=</span> <span class="m">0</span><span class="p">)</span>
-			<span class="p">{</span>
-				<span class="n">awaiter</span> <span class="p">=</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">).</span><span class="n">GetAwaiter</span><span class="p">();</span>
-				<span class="k">if</span> <span class="p">(!</span><span class="n">awaiter</span><span class="p">.</span><span class="n">IsCompleted</span><span class="p">)</span>
-				<span class="p">{</span>
-					<span class="n">num</span> <span class="p">=</span> <span class="p">(&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="m">0</span><span class="p">);</span>
-					<span class="p">&lt;&gt;</span><span class="n">u__1</span> <span class="p">=</span> <span class="n">awaiter</span><span class="p">;</span>
-					<span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">AwaitUnsafeOnCompleted</span><span class="p">(</span><span class="k">ref</span> <span class="n">awaiter</span><span class="p">,</span> <span class="k">ref</span> <span class="k">this</span><span class="p">);</span>
-					<span class="k">return</span><span class="p">;</span>
-				<span class="p">}</span>
-			<span class="p">}</span>
-			<span class="k">else</span>
-			<span class="p">{</span>
-				<span class="n">awaiter</span> <span class="p">=</span> <span class="p">&lt;&gt;</span><span class="n">u__1</span><span class="p">;</span>
-				<span class="p">&lt;&gt;</span><span class="n">u__1</span> <span class="p">=</span> <span class="k">default</span><span class="p">(</span><span class="n">TaskAwaiter</span><span class="p">);</span>
-				<span class="n">num</span> <span class="p">=</span> <span class="p">(&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">1</span><span class="p">);</span>
-			<span class="p">}</span>
-			<span class="n">awaiter</span><span class="p">.</span><span class="n">GetResult</span><span class="p">();</span>
-		<span class="p">}</span>
-		<span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">exception</span><span class="p">)</span>
-		<span class="p">{</span>
-			<span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">2</span><span class="p">;</span>
-			<span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetException</span><span class="p">(</span><span class="n">exception</span><span class="p">);</span>
-			<span class="k">return</span><span class="p">;</span>
-		<span class="p">}</span>
-		<span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">2</span><span class="p">;</span>
-		<span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetResult</span><span class="p">();</span>
-	<span class="p">}</span>
+    <span class="k">private</span> <span class="k">void</span> <span class="nf">MoveNext</span><span class="p">()</span>
+    <span class="p">{</span>
+        <span class="kt">int</span> <span class="n">num</span> <span class="p">=</span> <span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span><span class="p">;</span>
+        <span class="k">try</span>
+        <span class="p">{</span>
+            <span class="n">TaskAwaiter</span> <span class="n">awaiter</span><span class="p">;</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">num</span> <span class="p">!=</span> <span class="m">0</span><span class="p">)</span>
+            <span class="p">{</span>
+                <span class="n">awaiter</span> <span class="p">=</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">).</span><span class="n">GetAwaiter</span><span class="p">();</span>
+                <span class="k">if</span> <span class="p">(!</span><span class="n">awaiter</span><span class="p">.</span><span class="n">IsCompleted</span><span class="p">)</span>
+                <span class="p">{</span>
+                    <span class="n">num</span> <span class="p">=</span> <span class="p">(&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="m">0</span><span class="p">);</span>
+                    <span class="p">&lt;&gt;</span><span class="n">u__1</span> <span class="p">=</span> <span class="n">awaiter</span><span class="p">;</span>
+                    <span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">AwaitUnsafeOnCompleted</span><span class="p">(</span><span class="k">ref</span> <span class="n">awaiter</span><span class="p">,</span> <span class="k">ref</span> <span class="k">this</span><span class="p">);</span>
+                    <span class="k">return</span><span class="p">;</span>
+                <span class="p">}</span>
+            <span class="p">}</span>
+            <span class="k">else</span>
+            <span class="p">{</span>
+                <span class="n">awaiter</span> <span class="p">=</span> <span class="p">&lt;&gt;</span><span class="n">u__1</span><span class="p">;</span>
+                <span class="p">&lt;&gt;</span><span class="n">u__1</span> <span class="p">=</span> <span class="k">default</span><span class="p">(</span><span class="n">TaskAwaiter</span><span class="p">);</span>
+                <span class="n">num</span> <span class="p">=</span> <span class="p">(&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">1</span><span class="p">);</span>
+            <span class="p">}</span>
+            <span class="n">awaiter</span><span class="p">.</span><span class="n">GetResult</span><span class="p">();</span>
+        <span class="p">}</span>
+        <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">exception</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">2</span><span class="p">;</span>
+            <span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetException</span><span class="p">(</span><span class="n">exception</span><span class="p">);</span>
+            <span class="k">return</span><span class="p">;</span>
+        <span class="p">}</span>
+        <span class="p">&lt;&gt;</span><span class="m">1</span><span class="n">__state</span> <span class="p">=</span> <span class="p">-</span><span class="m">2</span><span class="p">;</span>
+        <span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetResult</span><span class="p">();</span>
+    <span class="p">}</span>
 
-<span class="na">	[DebuggerHidden]</span>
-	<span class="k">private</span> <span class="k">void</span> <span class="nf">SetStateMachine</span><span class="p">([</span><span class="n">Nullable</span><span class="p">(</span><span class="m">1</span><span class="p">)]</span> <span class="n">IAsyncStateMachine</span> <span class="n">stateMachine</span><span class="p">)</span>
-	<span class="p">{</span>
-		<span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetStateMachine</span><span class="p">(</span><span class="n">stateMachine</span><span class="p">);</span>
-	<span class="p">}</span>
+<span class="na">    [DebuggerHidden]</span>
+    <span class="k">private</span> <span class="k">void</span> <span class="nf">SetStateMachine</span><span class="p">([</span><span class="n">Nullable</span><span class="p">(</span><span class="m">1</span><span class="p">)]</span> <span class="n">IAsyncStateMachine</span> <span class="n">stateMachine</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="p">&lt;&gt;</span><span class="n">t__builder</span><span class="p">.</span><span class="n">SetStateMachine</span><span class="p">(</span><span class="n">stateMachine</span><span class="p">);</span>
+    <span class="p">}</span>
 <span class="p">}</span></code></pre></figure>
 
 <p>If you squint a bit, you can see the original code: the initial state is <code>-1</code>, so the it calls <code>Task.Delay(1).GetAwaiter()</code> and if it is not completed, sets the state to <code>0</code>, wires up the continuation (<code>OnCompleted</code>), and returns. The next time <code>MoveNext</code> is called, it pulls the result off the awaiter, sets the state to <code>-2</code> (the terminal state), and passes the result (nothing or an exception) to the async method builder helper. More complex method bodies generate much more complex state machines.</p>
@@ -405,7 +405,7 @@ img.comment-author-profile-image {
 
 <figure class="highlight"><pre><code class="language-csharp" data-lang="csharp"><span class="k">async</span> <span class="n">Task</span> <span class="nf">MyMethod</span><span class="p">()</span>
 <span class="p">{</span>
-	<span class="k">await</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">);</span>
+    <span class="k">await</span> <span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">);</span>
 <span class="p">}</span></code></pre></figure>
 
 <p>becomes:</p>
@@ -413,8 +413,8 @@ img.comment-author-profile-image {
 <figure class="highlight"><pre><code class="language-csharp" data-lang="csharp"><span class="na">[MethodImpl(MethodImplOptions.Async)]</span>
 <span class="k">private</span> <span class="n">Task</span> <span class="nf">MyMethod</span><span class="p">()</span>
 <span class="p">{</span>
-	<span class="n">AsyncHelpers</span><span class="p">.</span><span class="n">Await</span><span class="p">(</span><span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">));</span>
-	<span class="k">return</span><span class="p">;</span>
+    <span class="n">AsyncHelpers</span><span class="p">.</span><span class="n">Await</span><span class="p">(</span><span class="n">Task</span><span class="p">.</span><span class="n">Delay</span><span class="p">(</span><span class="m">1</span><span class="p">));</span>
+    <span class="k">return</span><span class="p">;</span>
 <span class="p">}</span></code></pre></figure>
 
 <p>Seriously, that’s the whole method. No squinting necessary this time: the method calls <code>Task.Delay(1)</code> and the <code>await</code> is converted into a <a href="https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.asynchelpers?WT.mc_id=DT-MVP-5000058">method call</a>.</p>
