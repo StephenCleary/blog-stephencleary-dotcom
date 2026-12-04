@@ -10,7 +10,7 @@ I've been asked several times to blog about the Runtime Async feature in C# that
 
 ## Using Async
 
-Most of my writing is about _using_ `async`. That is, I describe how developers should think about asynchornous code, and how to write it, developing best practices and avoiding pitfalls along the way. My blog is notably short on the details of how `async` is _implemented_. In my talks I will usually hand-wave it away a bit, stating that the compiler splits the `async` method at its `await` points and generates a state machine so that the method can be resumed.
+Most of my writing is about _using_ `async`. That is, I describe how developers should think about asynchronous code, and how to write it, developing best practices and avoiding pitfalls along the way. My blog is notably short on the details of how `async` is _implemented_. In my talks I will usually hand-wave it away a bit, stating that the compiler splits the `async` method at its `await` points and generates a state machine so that the method can be resumed.
 
 I've never gone into the gritty details. If people express an interest, I usually refer them to [Jon Skeet's excellent "eduasync" series](https://codeblog.jonskeet.uk/2011/05/08/eduasync-part-1-introduction/) or encourage them to use [ILSpy](https://github.com/icsharpcode/ilspy), [DotPeek](https://www.jetbrains.com/decompiler/), or similar decompilers (with the language level set to a pre-`async` version) to see the results themselves.
 
